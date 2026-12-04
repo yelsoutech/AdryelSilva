@@ -2,10 +2,11 @@
 
 ## Product intent & audience
 
-- Produto: "Meu Financeiro" (nome provisório) — ferramenta de controle financeiro inteligente, não uma planilha digital.
+- Produto: "Meu Financeiro" — ferramenta de controle financeiro inteligente, não uma planilha digital.
 - Objetivos: mostrar para onde o dinheiro vai, identificar gastos desnecessários, controlar compromissos futuros e apoiar melhores decisões.
 - Foco em simplicidade de funcionamento com aparência profissional.
-- Público: usuário de finanças pessoais no Brasil (valores em R$, datas dia/mês, interface em português).
+- Público: usuário de finanças pessoais no Brasil (valores em R$, formatação brasileira, interface em português).
+- Existe uma prévia conceitual aprovada (valores fictícios) que serve de referência para a proposta visual e funcional.
 
 ## Brand personality & voice
 
@@ -14,23 +15,27 @@
 
 ## Visual design & UX direction
 
-- Base existente reaproveitada: tela de login, cadastro e painel esqueleto (hoje "Marketplace Intelligence"), a serem renomeados/adaptados para Meu Financeiro.
-- Navegação lateral limpa: Resumo, Lançamentos, Compromissos, Contas, Categorias.
-- Painel-resumo como coração do app: saldo total, entradas/saídas do mês, comparação com mês anterior, despesas por categoria em gráfico, destaque dos maiores gastos.
-- Alertas inteligentes: assinaturas recorrentes, categorias em crescimento, pequenos gastos frequentes; visão de fluxo de caixa futuro somando compromissos.
-- Compromissos futuros: vencimentos de hoje, atrasados e próximos 7 dias em destaque; recorrentes mensais; conversão de compromisso em lançamento efetivado.
-- Lançamentos: formulário rápido (valor, data, descrição, categoria, conta), busca/filtros, parcelamentos no cartão, marcação pago/recebido, editar/excluir.
-- Responsivo (celular e desktop), confirmações ao salvar e mensagens de erro amigáveis.
+- Interface escura, elegante, alto contraste — baseada na prévia conceitual enviada pelo usuário.
+- Cores semânticas: verde para receitas/saldo positivo; vermelho para despesas; laranja para pendências/próximos vencimentos; azul para elementos de apoio e distribuição de gastos.
+- Navegação lateral simples: Resumo, Lançamentos, Compromissos, Contas, Categorias; menu compacto e cartões empilhados no celular.
+- Painel-resumo com 4 indicadores principais: saldo disponível, despesas do mês, receitas do mês, despesas pendentes.
+- Distribuição de gastos por categoria em barras visuais (como na prévia), destaque das maiores categorias e comparação com mês anterior.
+- Área de próximos compromissos com destaque para vencidos, de hoje e próximos dias; avisos simples sobre excessos (categoria crescendo, gastos pequenos acumulados).
+- Estados vazios claros; confirmações amigáveis ao salvar/editar/excluir/marcar como pago; erros sem mensagens técnicas.
+- Responsivo (celular e desktop).
 
 ## Decisions, constraints & rationale
 
-- Reaproveitar a autenticação e o esqueleto de painel já existentes para acelerar o desenvolvimento.
-- Dados financeiros isolados por usuário (proteção por dono do registro) — recomendado e proposto.
-- Categorias padrão pré-criadas para novos usuários (moradia, alimentação, transporte, lazer, saúde etc.), editáveis depois.
-- Escopo proposto para v1: lançamentos, categorias, contas/cartões, compromissos futuros, resumo com gráficos e alertas de gastos desnecessários.
+- Substituir completamente a identidade "Marketplace Intelligence" pela do Meu Financeiro; reaproveitar autenticação e esqueleto de painel já existentes (adaptando textos).
+- Prévia conceitual com valores fictícios serve apenas de referência — dados reais persistidos, nunca fictícios em produção.
+- Dados financeiros isolados por usuário (proteção por dono do registro).
+- Categorias padrão pré-criadas (moradia, alimentação, transporte, saúde, lazer etc.), editáveis.
+- Escopo v1 planejado: lançamentos (com recorrentes e parcelamentos reservados), categorias, contas/cartões com saldos individuais e total consolidado, compromissos futuros com impacto no saldo futuro, resumo com gráficos e alertas.
+- Lançamentos: busca e filtros por período/categoria/conta/tipo; situações pago/pendente; edição e exclusão com confirmação.
 
 ## Open questions & assumptions
 
-- O Meu Financeiro substitui totalmente o projeto atual (Marketplace Intelligence) ou convive com ele?
-- Uso pessoal (single-user simplificado) ou multiusuário com contas individuais? (Assunção de trabalho: multiusuário com dados isolados.)
-- Escopo da v1 confirmado? Sugestões extras levantadas e ainda sem resposta: metas de economia, importação de extrato.
+- A prévia representa a aparência definitiva desejada (escura, uso individual, painel compacto)? Aguardando confirmação.
+- v1 exclusivamente para finanças pessoais, sem equipes/organizações?
+- Parcelamentos, metas de economia e importação de extrato entram na v1 ou ficam para etapa posterior? (Plano reserva espaço para parcelamentos; metas e importação pendentes.)
+- Uso multiusuário com dados isolados assumido como premissa de trabalho.
