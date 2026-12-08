@@ -5,36 +5,54 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
-  Store,
-  Database,
+  ArrowLeftRight,
+  Wallet,
+  CalendarClock,
+  Repeat,
+  Layers,
+  PiggyBank,
+  Target,
+  Gem,
+  BarChart3,
   Settings,
   Menu,
   X,
-  BarChart3,
   LogOut,
   ChevronDown,
-  Users,
+  Sun,
+  Moon,
+  Wallet2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/lib/auth-context';
-import { PERMISSIONS } from '@/lib/permissions';
-import type { PermissionName } from '@/lib/permissions';
-import { Button } from '@/components/ui/button';
+import { useTheme } from '@/lib/theme-context';
+import { useFinanceScope } from '@/lib/finance-scope';
+import type { ContextScope } from '@/lib/finance';
 
 interface NavItem {
   label: string;
   href: string;
   icon: typeof LayoutDashboard;
-  permission?: PermissionName;
 }
 
 const navItems: NavItem[] = [
-  { label: 'Painel', href: '/dashboard', icon: LayoutDashboard, permission: PERMISSIONS.DASHBOARD_READ },
-  { label: 'Marketplaces', href: '/dashboard/marketplaces', icon: Store, permission: PERMISSIONS.MARKETPLACES_READ },
-  { label: 'Pipeline de Dados', href: '/dashboard/pipeline', icon: Database, permission: PERMISSIONS.RESEARCH_READ },
-  { label: 'Relatórios', href: '/dashboard/reports', icon: BarChart3, permission: PERMISSIONS.ANALYTICS_READ },
-  { label: 'Equipe', href: '/dashboard/team', icon: Users, permission: PERMISSIONS.USERS_READ },
-  { label: 'Configurações', href: '/dashboard/settings', icon: Settings, permission: PERMISSIONS.ORGANIZATION_READ },
+  { label: 'Painel', href: '/dashboard', icon: LayoutDashboard },
+  { label: 'Lançamentos', href: '/dashboard/transactions', icon: ArrowLeftRight },
+  { label: 'Contas', href: '/dashboard/accounts', icon: Wallet },
+  { label: 'Compromissos', href: '/dashboard/commitments', icon: CalendarClock },
+  { label: 'Recorrentes', href: '/dashboard/recurring', icon: Repeat },
+  { label: 'Parcelamentos', href: '/dashboard/installments', icon: Layers },
+  { label: 'Orçamentos', href: '/dashboard/budgets', icon: PiggyBank },
+  { label: 'Metas', href: '/dashboard/goals', icon: Target },
+  { label: 'Patrimônio', href: '/dashboard/assets', icon: Gem },
+  { label: 'Relatórios', href: '/dashboard/reports', icon: BarChart3 },
+  { label: 'Configurações', href: '/dashboard/settings', icon: Settings },
+];
+
+const scopeOptions: { value: ContextScope; label: string }[] = [
+  { value: 'personal', label: 'Pessoal' },
+  { value: 'professional', label: 'Profissional' },
+  { value: 'consolidated', label: 'Consolidado' },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -42,11 +60,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
-  const { user, organization, role, loading, signOut, hasPermission } = useAuth();
+  const { user, loading, signOut } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  const { scope, setScope, contexts } = useFinanceScope();
 
-  // Redirect to login when there's no authenticated session. Done here
-  // (client-side) because Supabase stores the session in localStorage,
-  // which the server-side middleware cannot read.
   useEffect(() => {
     if (!loading && !user) {
       const redirect = encodeURIComponent(pathname);
@@ -54,18 +71,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
   }, [loading, user, pathname, router]);
 
-  async function handleSignOut() {
-    await signOut();
-  }
-
-  const visibleNavItems = navItems.filter((item) => !item.permission || hasPermission(item.permission));
   const initials = (user?.email || '?').charAt(0).toUpperCase();
+  const hasContexts = contexts.length > 0;
 
   return (
-    <div className="min-h-screen bg-secondary/40">
+    <div className="min-h-screen bg-background">
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -78,10 +91,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       >
         <div className="flex h-16 items-center justify-between px-6">
           <Link href="/dashboard" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
-              <BarChart3 className="h-5 w-5 text-white" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[hsl(213_60%_45%)] to-[hsl(217_65%_28%)] shadow-lg shadow-black/20">
+              <Wallet2 className="h-5 w-5 text-white" />
             </div>
-            <span className="text-sm font-semibold text-white">Marketplace Intel</span>
+            <span className="text-sm font-semibold tracking-tight text-white">
+              Meu Financeiro
+            </span>
           </Link>
           <button
             className="text-white/70 hover:text-white lg:hidden"
@@ -91,8 +106,32 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 px-3 py-4">
-          {visibleNavItems.map((item) => {
+        {hasContexts && (
+          <div className="px-4 pb-2">
+            <p className="mb-1.5 px-2 text-[11px] font-medium uppercase tracking-wider text-white/40">
+              Perspectiva
+            </p>
+            <div className="flex rounded-lg bg-white/5 p-1">
+              {scopeOptions.map((opt) => (
+                <button
+                  key={opt.value}
+                  onClick={() => setScope(opt.value)}
+                  className={cn(
+                    'flex-1 rounded-md px-2 py-1.5 text-xs font-medium transition-all',
+                    scope === opt.value
+                      ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow'
+                      : 'text-white/60 hover:text-white'
+                  )}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3">
+          {navItems.map((item) => {
             const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
             return (
               <Link
@@ -100,95 +139,101 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 href={item.href}
                 onClick={() => setSidebarOpen(false)}
                 className={cn(
-                  'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                  'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                   isActive
-                    ? 'bg-primary text-white'
-                    : 'text-[hsl(var(--sidebar-foreground))] hover:bg-white/10'
+                    ? 'bg-white/10 text-white'
+                    : 'text-[hsl(var(--sidebar-foreground))] hover:bg-white/5 hover:text-white'
                 )}
               >
-                <item.icon className="h-4.5 w-4.5" />
+                <item.icon
+                  className={cn('h-4 w-4', isActive && 'text-[hsl(213_60%_62%)]')}
+                />
                 {item.label}
+                {isActive && (
+                  <span className="ml-auto h-4 w-1 rounded-full bg-[hsl(213_60%_62%)]" />
+                )}
               </Link>
             );
           })}
         </nav>
 
-        <div className="border-t border-white/10 px-6 py-4">
-          <p className="text-xs text-white/40">Marketplace Intelligence v0.1</p>
+        <div className="border-t border-white/10 px-6 py-3">
+          <p className="text-xs text-white/40">Meu Financeiro</p>
         </div>
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-background px-4 lg:px-8">
-          <button
-            className="text-foreground lg:hidden"
-            onClick={() => setSidebarOpen(true)}
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-
-          <div className="hidden lg:block">
-            {loading ? (
-              <div className="h-5 w-40 animate-pulse rounded bg-secondary" />
-            ) : organization ? (
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-muted-foreground">{organization.name}</span>
-                {role && (
-                  <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium capitalize text-primary">
-                    {role}
-                  </span>
-                )}
-              </div>
-            ) : null}
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur lg:px-8">
+          <div className="flex items-center gap-3">
+            <button
+              className="text-foreground lg:hidden"
+              onClick={() => setSidebarOpen(true)}
+            >
+              <Menu className="h-5 w-5" />
+            </button>
           </div>
 
-          <div className="relative ml-auto">
+          <div className="flex items-center gap-2">
             <button
-              onClick={() => setUserMenuOpen(!userMenuOpen)}
-              className="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-secondary"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white">
-                {initials}
-              </div>
-              <span className="hidden text-sm font-medium sm:block">
-                {user?.email}
-              </span>
-              <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              {theme === 'dark' ? <Sun className="h-4.5 w-4.5" /> : <Moon className="h-4.5 w-4.5" />}
             </button>
 
-            {userMenuOpen && (
-              <>
-                <div
-                  className="fixed inset-0 z-40"
-                  onClick={() => setUserMenuOpen(false)}
-                />
-                <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-lg border bg-popover shadow-lg">
-                  <div className="border-b px-4 py-3">
-                    <p className="text-sm font-semibold">{user?.email}</p>
-                    {organization && (
-                      <p className="mt-0.5 text-xs text-muted-foreground">{organization.name}</p>
-                    )}
-                    {role && (
-                      <p className="mt-0.5 text-xs capitalize text-primary">{role}</p>
-                    )}
-                  </div>
-                  <div className="p-2">
-                    <Button
-                      variant="ghost"
-                      className="w-full justify-start gap-2 text-sm"
-                      onClick={handleSignOut}
-                    >
-                      <LogOut className="h-4 w-4" />
-                      Sair
-                    </Button>
-                  </div>
+            <div className="relative">
+              <button
+                onClick={() => setUserMenuOpen(!userMenuOpen)}
+                className="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-secondary"
+              >
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+                  {initials}
                 </div>
-              </>
-            )}
+                <span className="hidden max-w-[180px] truncate text-sm font-medium sm:block">
+                  {user?.email}
+                </span>
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              </button>
+
+              {userMenuOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setUserMenuOpen(false)}
+                  />
+                  <div className="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border bg-popover shadow-lg">
+                    <div className="border-b px-4 py-3">
+                      <p className="truncate text-sm font-semibold">{user?.email}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">Proprietário</p>
+                    </div>
+                    <div className="p-2">
+                      <button
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-secondary"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          router.push('/dashboard/settings');
+                        }}
+                      >
+                        <Settings className="h-4 w-4" />
+                        Configurações
+                      </button>
+                      <button
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-destructive transition-colors hover:bg-destructive/10"
+                        onClick={() => signOut()}
+                      >
+                        <LogOut className="h-4 w-4" />
+                        Sair
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </header>
 
-        <main className="p-6 lg:p-8">{children}</main>
+        <main className="animate-fade-up p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>
   );

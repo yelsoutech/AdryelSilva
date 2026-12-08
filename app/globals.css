@@ -4,38 +4,106 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222 22% 11%;
+    /* Light theme: white surfaces, navy text, restrained accents */
+    --background: 210 25% 97%;
+    --foreground: 217 33% 12%;
+
     --card: 0 0% 100%;
-    --card-foreground: 222 22% 11%;
+    --card-foreground: 217 33% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 22% 11%;
-    --primary: 221 83% 53%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 210 20% 96%;
-    --secondary-foreground: 222 22% 11%;
-    --muted: 210 20% 96%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 210 20% 96%;
-    --accent-foreground: 222 22% 11%;
-    --destructive: 0 84% 60%;
+    --popover-foreground: 217 33% 12%;
+
+    --primary: 217 65% 22%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 214 22% 94%;
+    --secondary-foreground: 217 33% 14%;
+
+    --muted: 214 22% 94%;
+    --muted-foreground: 215 15% 44%;
+
+    --accent: 214 30% 92%;
+    --accent-foreground: 217 33% 14%;
+
+    --income: 150 60% 34%;
+    --income-foreground: 0 0% 100%;
+    --expense: 0 62% 44%;
+    --expense-foreground: 0 0% 100%;
+    --pending: 28 85% 45%;
+    --pending-foreground: 0 0% 100%;
+
+    --destructive: 0 62% 44%;
     --destructive-foreground: 0 0% 98%;
-    --success: 142 71% 45%;
+    --success: 150 60% 34%;
     --success-foreground: 0 0% 100%;
-    --warning: 38 92% 50%;
+    --warning: 28 85% 45%;
     --warning-foreground: 0 0% 100%;
-    --border: 214 20% 90%;
-    --input: 214 20% 90%;
-    --ring: 221 83% 53%;
-    --chart-1: 221 83% 53%;
-    --chart-2: 142 71% 45%;
-    --chart-3: 38 92% 50%;
-    --chart-4: 27 87% 67%;
-    --chart-5: 340 75% 55%;
-    --radius: 0.5rem;
-    --sidebar: 222 22% 11%;
-    --sidebar-foreground: 210 20% 90%;
-    --sidebar-accent: 221 83% 53%;
+
+    --border: 214 18% 88%;
+    --input: 214 18% 84%;
+    --ring: 217 65% 30%;
+    --radius: 0.625rem;
+
+    --chart-1: 217 65% 30%;
+    --chart-2: 150 60% 38%;
+    --chart-3: 0 55% 50%;
+    --chart-4: 28 80% 50%;
+    --chart-5: 200 60% 42%;
+
+    --sidebar: 217 40% 13%;
+    --sidebar-foreground: 213 22% 78%;
+    --sidebar-accent: 213 30% 20%;
+  }
+
+  .dark {
+    /* Dark theme: graphite surfaces, navy sidebar, lifted text */
+    --background: 217 30% 9%;
+    --foreground: 213 25% 92%;
+
+    --card: 217 26% 12%;
+    --card-foreground: 213 25% 92%;
+    --popover: 217 26% 12%;
+    --popover-foreground: 213 25% 92%;
+
+    --primary: 213 60% 62%;
+    --primary-foreground: 217 40% 10%;
+
+    --secondary: 217 22% 18%;
+    --secondary-foreground: 213 25% 92%;
+
+    --muted: 217 22% 16%;
+    --muted-foreground: 214 14% 62%;
+
+    --accent: 217 22% 20%;
+    --accent-foreground: 213 25% 94%;
+
+    --income: 150 55% 46%;
+    --income-foreground: 150 70% 8%;
+    --expense: 0 60% 58%;
+    --expense-foreground: 0 60% 10%;
+    --pending: 30 85% 55%;
+    --pending-foreground: 30 70% 10%;
+
+    --destructive: 0 60% 58%;
+    --destructive-foreground: 0 60% 10%;
+    --success: 150 55% 46%;
+    --success-foreground: 150 70% 8%;
+    --warning: 30 85% 55%;
+    --warning-foreground: 30 70% 10%;
+
+    --border: 217 18% 20%;
+    --input: 217 18% 24%;
+    --ring: 213 60% 62%;
+
+    --chart-1: 213 60% 62%;
+    --chart-2: 150 55% 46%;
+    --chart-3: 0 60% 58%;
+    --chart-4: 30 85% 55%;
+    --chart-5: 200 60% 55%;
+
+    --sidebar: 217 35% 7%;
+    --sidebar-foreground: 213 20% 72%;
+    --sidebar-accent: 213 28% 16%;
   }
 }
 
@@ -43,8 +111,14 @@
   * {
     @apply border-border;
   }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
@@ -53,4 +127,28 @@
   .text-balance {
     text-wrap: balance;
   }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Subtle entrance animation for page content and cards */
+@keyframes mf-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: mf-fade-up 0.35s ease-out both;
+}
+
+/* Recharts tooltip shell adapts to theme */
+.recharts-default-tooltip {
+  border-radius: 8px !important;
 }
