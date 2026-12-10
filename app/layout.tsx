@@ -4,6 +4,7 @@ import { Inter } from 'next/font/google';
 import { AuthProvider } from '@/lib/auth-context';
 import { ThemeProvider } from '@/lib/theme-context';
 import { FinanceScopeProvider } from '@/lib/finance-scope';
+import { FinancePeriodProvider } from '@/lib/finance-period';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -22,7 +23,9 @@ export default function RootLayout({
       <body className={inter.className}>
         <AuthProvider>
           <FinanceScopeProvider>
-            <ThemeProvider>{children}</ThemeProvider>
+            <FinancePeriodProvider>
+              <ThemeProvider>{children}</ThemeProvider>
+            </FinancePeriodProvider>
           </FinanceScopeProvider>
         </AuthProvider>
       </body>

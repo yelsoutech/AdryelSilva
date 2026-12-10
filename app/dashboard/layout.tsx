@@ -7,13 +7,15 @@ import {
   LayoutDashboard,
   ArrowLeftRight,
   Wallet,
+  CreditCard,
   CalendarClock,
-  Repeat,
-  Layers,
+  TrendingUp,
+  TrendingDown,
   PiggyBank,
   Target,
   Gem,
   BarChart3,
+  Sparkles,
   Settings,
   Menu,
   X,
@@ -22,11 +24,14 @@ import {
   Sun,
   Moon,
   Wallet2,
+  Plus,
+  Bell,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/lib/auth-context';
 import { useTheme } from '@/lib/theme-context';
 import { useFinanceScope } from '@/lib/finance-scope';
+import { useFinancePeriod, type PeriodPreset } from '@/lib/finance-period';
 import type { ContextScope } from '@/lib/finance';
 
 interface NavItem {
@@ -36,16 +41,18 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { label: 'Painel', href: '/dashboard', icon: LayoutDashboard },
-  { label: 'Lançamentos', href: '/dashboard/transactions', icon: ArrowLeftRight },
-  { label: 'Contas', href: '/dashboard/accounts', icon: Wallet },
-  { label: 'Compromissos', href: '/dashboard/commitments', icon: CalendarClock },
-  { label: 'Recorrentes', href: '/dashboard/recurring', icon: Repeat },
-  { label: 'Parcelamentos', href: '/dashboard/installments', icon: Layers },
+  { label: 'Visão geral', href: '/dashboard', icon: LayoutDashboard },
+  { label: 'Lançamentos financeiros', href: '/dashboard/transactions', icon: ArrowLeftRight },
+  { label: 'Contas e carteiras', href: '/dashboard/accounts', icon: Wallet },
+  { label: 'Cartões de crédito', href: '/dashboard/cards', icon: CreditCard },
+  { label: 'Contas a pagar', href: '/dashboard/commitments', icon: CalendarClock },
+  { label: 'Receitas recorrentes', href: '/dashboard/recurring?kind=income', icon: TrendingUp },
+  { label: 'Despesas recorrentes', href: '/dashboard/recurring?kind=expense', icon: TrendingDown },
   { label: 'Orçamentos', href: '/dashboard/budgets', icon: PiggyBank },
-  { label: 'Metas', href: '/dashboard/goals', icon: Target },
+  { label: 'Metas financeiras', href: '/dashboard/goals', icon: Target },
   { label: 'Patrimônio', href: '/dashboard/assets', icon: Gem },
   { label: 'Relatórios', href: '/dashboard/reports', icon: BarChart3 },
+  { label: 'Inteligência financeira', href: '/dashboard/intelligence', icon: Sparkles },
   { label: 'Configurações', href: '/dashboard/settings', icon: Settings },
 ];
 
@@ -55,14 +62,24 @@ const scopeOptions: { value: ContextScope; label: string }[] = [
   { value: 'consolidated', label: 'Consolidado' },
 ];
 
+const periodOptions: { value: PeriodPreset; label: string }[] = [
+  { value: 'current-month', label: 'Este mês' },
+  { value: 'last-month', label: 'Mês passado' },
+  { value: 'last-3-months', label: 'Últimos 3 meses' },
+  { value: 'year', label: 'Ano atual' },
+];
+
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [periodOpen, setPeriodOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
   const { user, loading, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { scope, setScope, contexts } = useFinanceScope();
+  const { preset, setPreset, label: periodLabel } = useFinancePeriod();
 
   useEffect(() => {
     if (!loading && !user) {
@@ -73,6 +90,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const initials = (user?.email || '?').charAt(0).toUpperCase();
   const hasContexts = contexts.length > 0;
+
+  const activeItem = navItems.find((item) => {
+    const base = item.href.split('?')[0];
+    return pathname === base || pathname.startsWith(base + '/');
+  });
 
   return (
     <div className="min-h-screen bg-background">
@@ -106,33 +128,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </button>
         </div>
 
-        {hasContexts && (
-          <div className="px-4 pb-2">
-            <p className="mb-1.5 px-2 text-[11px] font-medium uppercase tracking-wider text-white/40">
-              Perspectiva
-            </p>
-            <div className="flex rounded-lg bg-white/5 p-1">
-              {scopeOptions.map((opt) => (
-                <button
-                  key={opt.value}
-                  onClick={() => setScope(opt.value)}
-                  className={cn(
-                    'flex-1 rounded-md px-2 py-1.5 text-xs font-medium transition-all',
-                    scope === opt.value
-                      ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow'
-                      : 'text-white/60 hover:text-white'
-                  )}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
         <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3">
           {navItems.map((item) => {
-            const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
+            const base = item.href.split('?')[0];
+            const isActive = pathname === base || pathname.startsWith(base + '/');
             return (
               <Link
                 key={item.href}
@@ -146,11 +145,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 )}
               >
                 <item.icon
-                  className={cn('h-4 w-4', isActive && 'text-[hsl(213_60%_62%)]')}
+                  className={cn('h-4 w-4 shrink-0', isActive && 'text-[hsl(213_60%_62%)]')}
                 />
-                {item.label}
+                <span className="truncate">{item.label}</span>
                 {isActive && (
-                  <span className="ml-auto h-4 w-1 rounded-full bg-[hsl(213_60%_62%)]" />
+                  <span className="ml-auto h-4 w-1 shrink-0 rounded-full bg-[hsl(213_60%_62%)]" />
                 )}
               </Link>
             );
@@ -163,23 +162,113 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur lg:px-8">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b bg-background/80 px-4 backdrop-blur lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               className="text-foreground lg:hidden"
               onClick={() => setSidebarOpen(true)}
             >
               <Menu className="h-5 w-5" />
             </button>
+            <p className="hidden max-w-[220px] truncate text-sm font-medium text-muted-foreground xl:block">
+              {activeItem?.label ?? 'Visão geral'}
+            </p>
           </div>
 
           <div className="flex items-center gap-2">
+            {hasContexts && (
+              <div className="hidden rounded-lg bg-secondary p-1 sm:flex">
+                {scopeOptions.map((opt) => (
+                  <button
+                    key={opt.value}
+                    onClick={() => setScope(opt.value)}
+                    className={cn(
+                      'rounded-md px-2.5 py-1 text-xs font-medium transition-all',
+                      scope === opt.value
+                        ? 'bg-primary text-primary-foreground shadow'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="relative">
+              <button
+                onClick={() => {
+                  setPeriodOpen(!periodOpen);
+                  setNotifOpen(false);
+                }}
+                className="flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
+                <CalendarRangeIcon className="h-3.5 w-3.5" />
+                <span className="hidden md:inline">{periodLabel}</span>
+                <ChevronDown className="h-3 w-3" />
+              </button>
+              {periodOpen && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setPeriodOpen(false)} />
+                  <div className="absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-xl border bg-popover shadow-lg">
+                    {periodOptions.map((opt) => (
+                      <button
+                        key={opt.value}
+                        className={cn(
+                          'flex w-full items-center px-3 py-2 text-sm transition-colors hover:bg-secondary',
+                          preset === opt.value && 'font-semibold text-primary'
+                        )}
+                        onClick={() => {
+                          setPreset(opt.value);
+                          setPeriodOpen(false);
+                        }}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="relative">
+              <button
+                onClick={() => {
+                  setNotifOpen(!notifOpen);
+                  setPeriodOpen(false);
+                }}
+                aria-label="Notificações"
+                className="relative flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
+                <Bell className="h-4.5 w-4.5" />
+                <NotificationDot />
+              </button>
+              {notifOpen && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setNotifOpen(false)} />
+                  <NotificationList
+                    overdueRoute="/dashboard/commitments"
+                    budgetsRoute="/dashboard/budgets"
+                    onClose={() => setNotifOpen(false)}
+                  />
+                </>
+              )}
+            </div>
+
             <button
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
               className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
               {theme === 'dark' ? <Sun className="h-4.5 w-4.5" /> : <Moon className="h-4.5 w-4.5" />}
+            </button>
+
+            <button
+              onClick={() => router.push('/dashboard/transactions?new=1')}
+              className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+            >
+              <Plus className="h-4 w-4" />
+              <span className="hidden md:inline">Novo lançamento</span>
             </button>
 
             <div className="relative">
@@ -233,8 +322,136 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
         </header>
 
+        {hasContexts && (
+          <div className="flex gap-1 border-b bg-secondary/40 px-4 py-2 sm:hidden">
+            {scopeOptions.map((opt) => (
+              <button
+                key={opt.value}
+                onClick={() => setScope(opt.value)}
+                className={cn(
+                  'flex-1 rounded-md px-2 py-1.5 text-xs font-medium transition-all',
+                  scope === opt.value
+                    ? 'bg-primary text-primary-foreground shadow'
+                    : 'text-muted-foreground'
+                )}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        )}
+
         <main className="animate-fade-up p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
+    </div>
+  );
+}
+
+function CalendarRangeIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="3" y="4" width="18" height="18" rx="2" />
+      <path d="M16 2v4M8 2v4M3 10h18M8 14h3" />
+    </svg>
+  );
+}
+
+function NotificationDot() {
+  const [hasAlerts, setHasAlerts] = useState(false);
+  useEffect(() => {
+    void checkAlerts().then(setHasAlerts);
+  }, []);
+  if (!hasAlerts) return null;
+  return <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-pending" />;
+}
+
+async function checkAlerts(): Promise<boolean> {
+  try {
+    const { supabase } = await import('@/lib/supabase/client');
+    const today = new Date();
+    const iso = new Date(today.getTime() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+    const { count } = await supabase
+      .from('finance_commitments')
+      .select('id', { count: 'exact', head: true })
+      .eq('status', 'pending')
+      .lt('due_on', iso);
+    return (count ?? 0) > 0;
+  } catch {
+    return false;
+  }
+}
+
+function NotificationList({
+  overdueRoute,
+  budgetsRoute,
+  onClose,
+}: {
+  overdueRoute: string;
+  budgetsRoute: string;
+  onClose: () => void;
+}) {
+  const [items, setItems] = useState<string[]>([]);
+  useEffect(() => {
+    void (async () => {
+      try {
+        const { supabase } = await import('@/lib/supabase/client');
+        const today = new Date();
+        const iso = new Date(today.getTime() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+        const { data } = await supabase
+          .from('finance_commitments')
+          .select('description, due_on')
+          .eq('status', 'pending')
+          .lt('due_on', iso)
+          .order('due_on')
+          .limit(5);
+        setItems((data ?? []).map((d: { description: string }) => `Vencida: ${d.description}`));
+      } catch {
+        setItems([]);
+      }
+    })();
+  }, []);
+
+  return (
+    <div className="absolute right-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-xl border bg-popover shadow-lg">
+      <div className="border-b px-4 py-2.5 text-sm font-semibold">Notificações</div>
+      <div className="max-h-64 overflow-y-auto p-2">
+        {items.length === 0 ? (
+          <p className="px-3 py-4 text-center text-xs text-muted-foreground">
+            Nenhum compromisso vencido. Tudo em ordem!
+          </p>
+        ) : (
+          items.map((text, i) => (
+            <button
+              key={i}
+              className="flex w-full items-start gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-secondary"
+              onClick={() => {
+                onClose();
+                window.location.href = overdueRoute;
+              }}
+            >
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-expense" />
+              {text}
+            </button>
+          ))
+        )}
+      </div>
+      <button
+        className="w-full border-t px-4 py-2 text-xs text-primary transition-colors hover:bg-secondary"
+        onClick={() => {
+          onClose();
+          window.location.href = budgetsRoute;
+        }}
+      >
+        Ver orçamentos
+      </button>
     </div>
   );
 }
