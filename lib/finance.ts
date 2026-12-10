@@ -42,6 +42,7 @@ export interface FinanceTransaction {
   occurred_on: string;
   due_on: string | null;
   status: 'planned' | 'confirmed' | 'cancelled';
+  payment_method: string | null;
   installment_number: number | null;
   installment_total: number | null;
   notes: string | null;

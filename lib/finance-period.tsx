@@ -79,7 +79,7 @@ export function FinancePeriodProvider({ children }: { children: ReactNode }) {
   const range = useMemo(() => computeRange(preset, custom), [preset, custom]);
   const label = preset === 'custom' && custom
     ? `${custom.start.split('-').reverse().join('/')} – ${custom.end.split('-').reverse().join('/')}`
-    : PRESET_LABELS[preset];
+    : PRESET_LABELS[preset as Exclude<PeriodPreset, 'custom'>];
 
   return (
     <PeriodContext.Provider value={{ preset, setPreset, range, label }}>
